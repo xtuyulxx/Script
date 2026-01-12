@@ -1,0 +1,248 @@
+# This is a basic workflow to help you get started with Actions
+
+name: CI
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs a single command using the runners shell
+      - name: Run a one-line script
+        run: echo Hello, world!
+
+      # Runs a set of commands using the runners shell
+      - name: Run a multi-line script
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
+--==================================================
+-- CULTIVATION : REBORN – INSANITY
+-- FULL SCRIPT | RAYFIELD UI | DELTA FRIENDLY
+-- Auto Farm Bandit + Herb TP | Safe Aura
+--==================================================
+
+-- LOAD RAYFIELD
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+-- SERVICES
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local HRP = Character:WaitForChild("HumanoidRootPart")
+
+-- GLOBAL
+getgenv().AutoHerb = false
+getgenv().TPHerb = false
+getgenv().AutoFarmBandit = false
+getgenv().KillAura = false
+getgenv().AutoCultivate = false
+getgenv().SafeAura = true
+getgenv().AuraDelay = 0.4
+getgenv().TPDelay = 0.5
+getgenv().SelectedMap = "Spawn"
+
+--------------------------------------------------
+-- WINDOW
+--------------------------------------------------
+local Window = Rayfield:CreateWindow({
+   Name = "Cultivation : Reborn | Insanity",
+   LoadingTitle = "Insanity Loader",
+   LoadingSubtitle = "Delta Optimized",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "CultivationInsanity",
+      FileName = "Settings"
+   }
+})
+
+--------------------------------------------------
+-- MAIN TAB
+--------------------------------------------------
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+MainTab:CreateToggle({
+   Name = "Auto Farm Herb (Remote)",
+   CurrentValue = false,
+   Callback = function(v) getgenv().AutoHerb = v end
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Farm Herb (Teleport)",
+   CurrentValue = false,
+   Callback = function(v) getgenv().TPHerb = v end
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Cultivation",
+   CurrentValue = false,
+   Callback = function(v) getgenv().AutoCultivate = v end
+})
+
+MainTab:CreateSlider({
+   Name = "Teleport Delay",
+   Range = {0.2,1},
+   Increment = 0.1,
+   CurrentValue = 0.5,
+   Callback = function(v) getgenv().TPDelay = v end
+})
+
+--------------------------------------------------
+-- COMBAT TAB
+--------------------------------------------------
+local CombatTab = Window:CreateTab("Combat", 4483362458)
+
+CombatTab:CreateToggle({
+   Name = "Kill Aura",
+   CurrentValue = false,
+   Callback = function(v) getgenv().KillAura = v end
+})
+
+CombatTab:CreateToggle({
+   Name = "Auto Farm Bandit (Teleport)",
+   CurrentValue = false,
+   Callback = function(v) getgenv().AutoFarmBandit = v end
+})
+
+CombatTab:CreateToggle({
+   Name = "Safe Aura",
+   CurrentValue = true,
+   Callback = function(v) getgenv().SafeAura = v end
+})
+
+CombatTab:CreateSlider({
+   Name = "Aura Delay",
+   Range = {0.2,1},
+   Increment = 0.1,
+   CurrentValue = 0.4,
+   Callback = function(v) getgenv().AuraDelay = v end
+})
+
+--------------------------------------------------
+-- TELEPORT TAB
+--------------------------------------------------
+local TeleportTab = Window:CreateTab("Teleport", 4483362458)
+
+TeleportTab:CreateDropdown({
+   Name = "Select Map",
+   Options = {"Spawn","Plants","Bandit Camp","Sect"},
+   CurrentOption = "Spawn",
+   Callback = function(v) getgenv().SelectedMap = v end
+})
+
+TeleportTab:CreateButton({
+   Name = "Teleport",
+   Callback = function()
+      if workspace:FindFirstChild(getgenv().SelectedMap) then
+         HRP.CFrame = workspace[getgenv().SelectedMap].CFrame + Vector3.new(0,5,0)
+      end
+   end
+})
+
+--------------------------------------------------
+-- AUTO FARM HERB (REMOTE)
+--------------------------------------------------
+task.spawn(function()
+   while task.wait(1) do
+      if getgenv().AutoHerb then
+         for _,plant in pairs(workspace.Plants:GetChildren()) do
+            pcall(function()
+               ReplicatedStorage.Events.CollectHerb:FireServer(plant)
+            end)
+         end
+      end
+   end
+end)
+
+--------------------------------------------------
+-- AUTO FARM HERB (TELEPORT)
+--------------------------------------------------
+task.spawn(function()
+   while task.wait(1) do
+      if getgenv().TPHerb then
+         for _,plant in pairs(workspace.Plants:GetChildren()) do
+            pcall(function()
+               HRP.CFrame = plant.CFrame + Vector3.new(0,3,0)
+               ReplicatedStorage.Events.CollectHerb:FireServer(plant)
+               task.wait(getgenv().TPDelay)
+            end)
+         end
+      end
+   end
+end)
+
+--------------------------------------------------
+-- AUTO FARM BANDIT (TP + ATTACK)
+--------------------------------------------------
+task.spawn(function()
+   while task.wait() do
+      if getgenv().AutoFarmBandit then
+         for _,mob in pairs(workspace:GetDescendants()) do
+            if mob:IsA("Model")
+            and mob:FindFirstChild("Humanoid")
+            and mob:FindFirstChild("HumanoidRootPart")
+            and mob.Name:lower():find("bandit")
+            and mob.Humanoid.Health > 0 then
+               pcall(function()
+                  HRP.CFrame = mob.HumanoidRootPart.CFrame * CFrame.new(0,0,3)
+                  ReplicatedStorage.Events.Combat.Attack:FireServer("Attack", false)
+                  task.wait(getgenv().TPDelay)
+               end)
+            end
+         end
+      end
+   end
+end)
+
+--------------------------------------------------
+-- KILL AURA
+--------------------------------------------------
+task.spawn(function()
+   while task.wait() do
+      if getgenv().KillAura then
+         ReplicatedStorage.Events.Combat.Attack:FireServer("Attack", false)
+         if getgenv().SafeAura then
+            task.wait(getgenv().AuraDelay)
+         end
+      end
+   end
+end)
+
+--------------------------------------------------
+-- AUTO CULTIVATION (AUTO DETECT)
+--------------------------------------------------
+task.spawn(function()
+   while task.wait(2) do
+      if getgenv().AutoCultivate then
+         if ReplicatedStorage.Events:FindFirstChild("Cultivate") then
+            ReplicatedStorage.Events.Cultivate:FireServer()
+         end
+      end
+   end
+end)
+
+Rayfield:Notify({
+   Title = "Insanity Loaded",
+   Content = "Full Script + Loader Ready",
+   Duration = 5
+})
